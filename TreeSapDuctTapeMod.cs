@@ -41,6 +41,7 @@ public class TreeSapDuctTapeMod : SonsMod, IOnBeforeLoadSaveReceiver
         AddSapIngredient();
         AddDuctTapeRecipe();
         AddDuctTapePreview();
+        AlignSapPreview(); // after the tape preview, so the tape does not move
         WatchCrafting();
     }
 
@@ -288,6 +289,33 @@ public class TreeSapDuctTapeMod : SonsMod, IOnBeforeLoadSaveReceiver
         }
 
         RLog.Msg($"[TreeSapMod] Put crafted sap back, ingredients on mat: {crafting.CurrentIngredients.Count}");
+    }
+
+    // Put the crafted sap exactly where the ingredient sap sits,
+    // so nothing seems to jump when one is swapped for the other.
+    private static void AlignSapPreview()
+    {
+        var preview = ItemTools.GetCraftingResultLayoutItemGroup(TreeSapId);
+        var ingredient = ItemTools.GetIngredientLayoutItemGroup(TreeSapId);
+        if (!preview || !ingredient) return;
+
+        var from = FindSapModel(preview.gameObject);
+        var to = FindSapModel(ingredient.gameObject);
+        if (!from || !to) return;
+
+        from.rotation = to.rotation;
+
+        float size = from.lossyScale.x;
+        if (size > 0f) from.localScale *= to.lossyScale.x / size;
+
+        preview.transform.position += to.position - from.position;
+    }
+
+    private static Transform FindSapModel(GameObject root)
+    {
+        foreach (var child in root.GetComponentsInChildren<Transform>(true))
+            if (child.name.StartsWith("TreeSapModel")) return child;
+        return null;
     }
 
     private static bool HasRecipeFor(int resultId)
