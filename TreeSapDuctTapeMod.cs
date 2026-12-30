@@ -272,7 +272,20 @@ public class TreeSapDuctTapeMod : SonsMod, IOnBeforeLoadSaveReceiver
         yield return null;
 
         var sap = LocalPlayer.Inventory.GetItemInstanceOfType(TreeSapId);
-        if (sap != null) crafting.AddIngredient(sap);
+        if (sap != null)
+        {
+            var inventory = LocalPlayer.Inventory;
+            int before = inventory.AmountOf(TreeSapId, false, false);
+            crafting.AddIngredient(sap);
+            int after = inventory.AmountOf(TreeSapId, false, false);
+
+            // The sap on the mat must leave the inventory, or it would be free.
+            if (after == before)
+                inventory.RemoveItem(TreeSapId, 1, false, false, false, null, false);
+
+            RLog.Msg($"[TreeSapMod] Sap in inventory: {before} before, {after} after adding, " +
+                     $"{inventory.AmountOf(TreeSapId, false, false)} now");
+        }
 
         RLog.Msg($"[TreeSapMod] Put crafted sap back, ingredients on mat: {crafting.CurrentIngredients.Count}");
     }
