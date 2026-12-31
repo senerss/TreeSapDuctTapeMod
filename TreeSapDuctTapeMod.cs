@@ -7,6 +7,7 @@ using Sons.Inventory;
 using Sons.Crafting;
 using Sons.Gameplay;
 using Endnight.Utilities;
+using HarmonyLib;
 using TheForest.Utils;
 using UnityEngine;
 
@@ -14,6 +15,9 @@ namespace TreeSapDuctTapeMod;
 
 public class TreeSapDuctTapeMod : SonsMod, IOnBeforeLoadSaveReceiver
 {
+    // Lets the mod change game functions (used for the additem command below).
+    public TreeSapDuctTapeMod() => HarmonyPatchAll = true;
+
     // Our own item number. Game items are below 1000. Never change it later.
     private const int TreeSapId = 58310;
 
@@ -318,6 +322,46 @@ public class TreeSapDuctTapeMod : SonsMod, IOnBeforeLoadSaveReceiver
         return null;
     }
 
+    // Handles "additem treesap 5" and "removeitem treesap 5".
+    // Returns false if the text is not about Tree Sap.
+    internal static bool TryItemCommand(string args, bool remove)
+    {
+        if (string.IsNullOrWhiteSpace(args)) return false;
+
+        var parts = args.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (!parts[0].Equals("treesap", StringComparison.OrdinalIgnoreCase)) return false;
+
+        int amount = 1;
+        if (parts.Length > 1 && (!int.TryParse(parts[1], out amount) || amount < 1))
+        {
+            RLog.Msg("[TreeSapMod] Use: additem treesap [number] or removeitem treesap [number]");
+            return true;
+        }
+
+        if (!LocalPlayer.Inventory || !ItemTools.IsItemRegistered(TreeSapId))
+        {
+            RLog.Msg("[TreeSapMod] Load a save first");
+            return true;
+        }
+
+        amount = Math.Min(amount, 999);
+        var inventory = LocalPlayer.Inventory;
+        if (remove)
+        {
+            // Never remove more than you have.
+            amount = Math.Min(amount, inventory.AmountOf(TreeSapId, false, false));
+            if (amount > 0)
+                inventory.RemoveItem(TreeSapId, amount, false, false, false, null, false);
+            RLog.Msg($"[TreeSapMod] Removed {amount} Tree Sap");
+        }
+        else
+        {
+            inventory.AddItem(TreeSapId, amount, true, true, null);
+            RLog.Msg($"[TreeSapMod] additem treesap {amount}");
+        }
+        return true;
+    }
+
     private static bool HasRecipeFor(int resultId)
     {
         var recipes = GameState.CraftingSystem._recipeDatabase._recipes;
@@ -418,4 +462,19 @@ public class TreeSapDuctTapeMod : SonsMod, IOnBeforeLoadSaveReceiver
 
         RLog.Msg($"[TreeSapDuctTapeMod] Registered {item._name}, id {item._id}, max {item._maxAmount}");
     }
+}
+
+// Runs before the game's own additem command.
+[HarmonyPatch(typeof(TheForest.DebugConsole), nameof(TheForest.DebugConsole._additem))]
+internal static class AddItemPatch
+{
+    // false = we handled it. true = let the game handle all other items as usual.
+    private static bool Prefix(string __0) => !TreeSapDuctTapeMod.TryItemCommand(__0, false);
+}
+
+// Runs before the game's own removeitem command.
+[HarmonyPatch(typeof(TheForest.DebugConsole), nameof(TheForest.DebugConsole._removeitem))]
+internal static class RemoveItemPatch
+{
+    private static bool Prefix(string __0) => !TreeSapDuctTapeMod.TryItemCommand(__0, true);
 }
