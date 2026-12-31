@@ -13,6 +13,7 @@ Out of Duct Tape? Make your own with Tree Sap from leaves or chopped trees.
 
 - New item: **Tree Sap**, stacks up to 999
 - Chopping down a tree gives 1 Tree Sap, with a 1 in 3 chance of 1 extra
+- Trees that Kelvin chops down don’t give you Tree Sap
 - Its own icon and resin model in your inventory
 - Uses the normal crafting mat
 
@@ -33,6 +34,7 @@ Install with RedManager, or unzip into the game's `Mods` folder.
 ## Good to know
 
 - Tested in single player only. Multiplayer and dedicated servers are untested.
+- If you and Kelvin fell a tree within the same second, you won’t get sap for yours.
 - Back up your save before removing the mod: expect carried Tree Sap to disappear.
 - The hands use the Leaf Armor crafting animation, so the sap is not shown while crafting.
 
