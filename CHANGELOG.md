@@ -1,14 +1,6 @@
-# 1.0.3
+# 1.1.0
 
-- Added: console commands `additem treesap [number]` and `removeitem treesap [number]`.
-
-# 1.0.2
-
-- Fixed: crafted Tree Sap no longer visibly jumps or changes on the crafting mat.
-
-# 1.0.1
-
-- Fixed: Tree Sap no longer duplicates when you craft it and then use it to make Duct Tape.
+- Chopping down a tree now gives Tree Sap (1, with a 1 in 3 chance of 2).
 
 # 1.0.0
 

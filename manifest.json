@@ -2,8 +2,8 @@
   "id": "TreeSapDuctTapeMod",
   "name": "Tree Sap + Duct Tape Mod",
   "author": "senerss",
-  "version": "1.0.3",
-  "description": "Adds Tree Sap and lets you craft Duct Tape.",
+  "version": "1.1.0",
+  "description": "Adds Tree Sap from leaves or chopped trees, and lets you craft Duct Tape.",
   "loaderVersion": "0.8.6",
   "type": "Mod",
   "platform": "Client"

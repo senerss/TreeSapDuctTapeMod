@@ -1,6 +1,6 @@
 # Tree Sap + Duct Tape Mod
 
-Out of Duct Tape? Make your own from leaves and cloth.
+Out of Duct Tape? Make your own with Tree Sap from leaves or chopped trees.
 
 ## Recipes
 
@@ -12,6 +12,7 @@ Out of Duct Tape? Make your own from leaves and cloth.
 ## Features
 
 - New item: **Tree Sap**, stacks up to 999
+- Chopping down a tree gives 1 Tree Sap, with a 1 in 3 chance of 1 extra
 - Its own icon and resin model in your inventory
 - Uses the normal crafting mat
 
